@@ -4,14 +4,16 @@
 DIR="$HOME/contatos"
 PGD="$PREFIX/var/lib/postgresql"
 LOGS="$HOME/logs"
+# pg_isready pelo socket Unix: não depende de senha nem de TCP
+PGSOCK="${PREFIX:-/data/data/com.termux/files/usr}/tmp"
 mkdir -p "$LOGS" "$DIR/backups"
 
 start() {
   # Postgres: sobe só se ninguém subiu (o aura.sh também sobe)
-  pg_isready -h localhost -p 5431 -q || {
+  pg_isready -h "$PGSOCK" -p 5431 -q || {
     rm -f "$PGD/postmaster.pid"
     pg_ctl -D "$PGD" -l "$LOGS/postgres.log" start >/dev/null
-    for i in $(seq 1 30); do pg_isready -h localhost -p 5431 -q && break; sleep 2; done
+    for i in $(seq 1 30); do pg_isready -h "$PGSOCK" -p 5431 -q && break; sleep 2; done
   }
   pgrep -f "nginx: master" >/dev/null || nginx
   tmux has-session -t contatos 2>/dev/null || tmux new-session -d -s contatos \
@@ -29,7 +31,7 @@ stop() {
 }
 
 status() {
-  pg_isready -h localhost -p 5431 -q && echo "postgres ok" || echo "postgres FORA"
+  pg_isready -h "$PGSOCK" -p 5431 -q && echo "postgres ok" || echo "postgres FORA"
   pgrep -f "nginx: master" >/dev/null && echo "nginx ok" || echo "nginx FORA"
   c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8100/api/v1/pessoas)
   case $c in 401|403) echo "api ok ($c)";; *) echo "api: $c";; esac

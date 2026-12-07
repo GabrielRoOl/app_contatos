@@ -23,7 +23,10 @@ EOT
 fi
 chmod 600 "$ENV"
 set -a; . "$ENV"; set +a
-PSQL="psql -h localhost -p $POSTGRES_PORT -d postgres -v ON_ERROR_STOP=1 -q"
+# Administração pelo socket Unix (pasta privada do Termux), não pelo TCP: o TCP em 127.0.0.1 exige senha (scram),
+# e o socket não pode ser alcançado por outros apps do Android.
+PGSOCK="${PREFIX:-/data/data/com.termux/files/usr}/tmp"
+PSQL="psql -h $PGSOCK -p $POSTGRES_PORT -d postgres -v ON_ERROR_STOP=1 -q"
 $PSQL -tAc "select 1 from pg_roles where rolname='$POSTGRES_USER'" | grep -q 1 \
   && $PSQL -c "alter role $POSTGRES_USER with login password '$POSTGRES_PASSWORD'" \
   || $PSQL -c "create role $POSTGRES_USER login password '$POSTGRES_PASSWORD'"
