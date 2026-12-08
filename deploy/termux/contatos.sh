@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # Controla o App Contatos no Termux: API (porta 3333), nginx (8100) e backup diário.
-# Usa o Postgres compartilhado com o aura (porta 5431). Segue o padrão do aura.sh.
+# Usa o Postgres compartilhado do aparelho (porta 5431).
 DIR="$HOME/contatos"
 PGD="$PREFIX/var/lib/postgresql"
 LOGS="$HOME/logs"
@@ -9,7 +9,7 @@ PGSOCK="${PREFIX:-/data/data/com.termux/files/usr}/tmp"
 mkdir -p "$LOGS" "$DIR/backups"
 
 start() {
-  # Postgres: sobe só se ninguém subiu (o aura.sh também sobe)
+  # Postgres: sobe só se ninguém subiu (é compartilhado, outro serviço pode ter subido)
   pg_isready -h "$PGSOCK" -p 5431 -q || {
     rm -f "$PGD/postmaster.pid"
     pg_ctl -D "$PGD" -l "$LOGS/postgres.log" start >/dev/null
@@ -27,7 +27,7 @@ stop() {
   tmux kill-session -t contatos 2>/dev/null
   tmux kill-session -t contatos-backup 2>/dev/null
   pkill -f contatos-api.jar
-  echo parado   # Postgres e nginx são do aura também: não paro aqui
+  echo parado   # Postgres e nginx são compartilhados: não paro aqui
 }
 
 status() {

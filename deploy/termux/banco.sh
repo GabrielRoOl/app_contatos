@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # Cria usuário e banco "contatos" no Postgres compartilhado (5431) e o ~/contatos/.env.
-# Não mexe no banco do aura. Não imprime token nem senha. Seguro rodar de novo: não sobrescreve.
+# Não mexe em outros bancos. Não imprime token nem senha. Seguro rodar de novo: não sobrescreve.
 DIR="$HOME/contatos"
 ENV="$DIR/.env"
 DOMINIO="${1:?uso: bash banco.sh <dominio>}"

@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/sh
-# Termux:Boot: copiar para ~/.termux/boot/40-contatos. Sobe depois do site, do aura e do contador.
+# Termux:Boot: copiar para ~/.termux/boot/40-contatos. Espera 60 s para subir depois dos outros serviços do aparelho.
 LOG="$HOME/logs/boot-contatos.log"
 mkdir -p "$HOME/logs"
 echo "$(date '+%F %T') boot: aguardando 60 s" >> "$LOG"
